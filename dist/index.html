@@ -256,7 +256,7 @@ const growth = () => foods.reduce((xp, food) => xp + food.xp * (game.fed[food.id
 // 犬: 自主練の合計が dogDistance m になると仲間になる。5段階に進化する
 const dogDistance = 3000;
 const dogFinalXp = 60;
-const dogStages = ['子いぬ', 'わんぱくいぬ', 'かけっこいぬ', 'ゆうしゃいぬ', '伝説の銀オオカミ']
+const dogStages = ['子いぬ', 'わんぱくいぬ', 'かけっこいぬ', '炎の若竜', '黒炎の魔竜']
   .map((name, index, names) => ({xp:Math.round(index * dogFinalXp / (names.length - 1)), name}));
 const dogGrowth = () => foods.reduce((xp, food) => xp + food.xp * ((game.dogFed || {})[food.id] || 0), 0);
 const dogStageIndex = xp => dogStages.findLastIndex(stage => xp >= stage.xp);

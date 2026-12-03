@@ -8,15 +8,21 @@ export const dogForms = [
   {size:.86, fur:'#dc9b57', belly:'#fff1dc', ears:'flop', snout:.85, tail:'curl', legs:.92, head:1.08, bandana:'#e0475b', eye:'#2b211d'},
   // かけっこいぬ: 立ち耳の柴犬ふう、青いバンダナ
   {size:.98, fur:'#d9783a', belly:'#fff3e0', ears:'up', snout:1, tail:'curl', legs:1.04, head:1, bandana:'#3f7fd6', eye:'#2b211d'},
-  // ゆうしゃいぬ: ハスキーふうの顔もよう、金のバンダナ、首まわりの毛
-  {size:1.1, fur:'#7d8696', belly:'#f4f6fb', ears:'up', snout:1.12, tail:'curl', legs:1.1, head:1, bandana:'#e2b23c', mask:true, ruff:.65, ruffColor:'#a5aebd', eye:'#3c79c9'},
-  // 伝説の銀オオカミ: 長い鼻先、ふさふさのしっぽ、光るオーラ
-  {size:1.25, fur:'#a9b8d6', belly:'#eef3ff', ears:'up', snout:1.32, tail:'bushy', legs:1.16, head:.95, mask:true, ruff:1, ruffColor:'#dbe5f8', aura:true, eye:'#47c6ff'}
+  // 炎の若竜: 赤いうろこ、角、つばさ、背中のとげ、炎をはく
+  {size:1.75, fur:'#8e2a24', belly:'#d99449', ears:'none', snout:1.55, tail:'dragon', legs:1.12, head:1.05,
+    dragon:true, wings:.85, horn:'#eadbbc', spike:'#3b1410', eye:'#ffc21f', aura:'fire'},
+  // 黒炎の魔竜: 黒いうろこ、大きな角とつばさ、赤く光る目、黒い炎のオーラ
+  {size:2.45, fur:'#21182b', belly:'#5e2331', ears:'none', snout:1.7, tail:'dragon', legs:1.2, head:1.1,
+    dragon:true, wings:1.3, horn:'#d8c6a3', spike:'#8a1222', eye:'#ff2626', aura:'dark', crown:true}
 ];
 
 const labels = {
   walk:'おさんぽ中', sit:'おすわり中', sniff:'くんくん探検中',
   play:'しっぽをふってごきげん', eat:'エサを食べています'
+};
+const dragonLabels = {
+  walk:'ずしん、ずしん…のし歩いている', sit:'じっとこちらをにらんでいる', sniff:'えものをさがしている',
+  play:'ほのおをはいた！', eat:'エサをむさぼっている'
 };
 
 // world: シーン、edge: 部屋の端、pathClear(sx,sz,x,z): 家具にぶつからないか、catPosition(): 猫の位置
@@ -39,7 +45,7 @@ export function createDog({world, edge, pathClear, catPosition}) {
   const fur = material('#ecc792');
   const belly = material('#fff5e4');
   const dark = material('#2b211d');
-  const eyeColor = material('#2b211d');
+  const eyeColor = new THREE.MeshStandardMaterial({color:'#2b211d', roughness:.4});
   const ruffColor = material('#a5aebd');
   const bandanaColor = material('#e0475b');
 
@@ -65,11 +71,12 @@ export function createDog({world, edge, pathClear, catPosition}) {
   oval(head, fur, 0, 0, 0, .35, .32, .33);
   const snout = new THREE.Group();
   head.add(snout);
-  oval(snout, belly, 0, -.1, .26, .17, .14, .2);
+  const muzzle = oval(snout, belly, 0, -.1, .26, .17, .14, .2);
   const nose = oval(snout, dark, 0, -.05, .45, .065, .05, .045);
   oval(snout, dark, 0, -.17, .4, .05, .012, .02);
   const tongue = oval(snout, '#ef8a9b', 0, -.21, .38, .06, .025, .07);
   const masks = [];
+  const cheeks = [];
   const eyes = [];
   for (const side of [-1, 1]) {
     const mask = oval(head, belly, side * .13, .02, .25, .11, .1, .06);
@@ -80,7 +87,7 @@ export function createDog({world, edge, pathClear, catPosition}) {
     oval(eye, eyeColor, 0, 0, 0, .052, .062, .03);
     oval(eye, '#ffffff', -.015, .022, .024, .015, .017, .009);
     eyes.push(eye);
-    oval(head, '#f2a3b0', side * .21, -.1, .25, .05, .03, .02); // ほっぺ
+    cheeks.push(oval(head, '#f2a3b0', side * .21, -.1, .25, .05, .03, .02)); // ほっぺ
   }
 
   // たれ耳と立ち耳を両方作っておき、段階で切りかえる
@@ -148,11 +155,130 @@ export function createDog({world, edge, pathClear, catPosition}) {
     lock.rotation.z = -angle * .5;
   }
 
+  // ===== 竜のパーツ（4・5段階） =====
+  const scale = material('#8e2a24');
+  const hornColor = new THREE.MeshStandardMaterial({color:'#eadbbc', roughness:.55});
+  const spikeColor = new THREE.MeshStandardMaterial({color:'#3b1410', roughness:.6});
+  const bone = new THREE.MeshStandardMaterial({color:'#fff3dc', roughness:.4});
+  const membrane = new THREE.MeshStandardMaterial({color:'#5a1813', roughness:.8, side:THREE.DoubleSide, transparent:true, opacity:.93});
+  const dragonHead = new THREE.Group();
+  head.add(dragonHead);
+  // 角（2本ずつ、後ろへそり返る）
+  const crown = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const base = mesh(dragonHead, new THREE.ConeGeometry(.09, .5, 10), hornColor, side * .2, .3, -.12);
+    base.rotation.set(-.9, 0, -side * .35);
+    const tipHorn = mesh(dragonHead, new THREE.ConeGeometry(.05, .3, 8), hornColor, side * .25, .48, -.42);
+    tipHorn.rotation.set(-1.5, 0, -side * .2);
+    const extra = mesh(crown, new THREE.ConeGeometry(.06, .34, 8), hornColor, side * .3, .12, -.2);
+    extra.rotation.set(-1.1, 0, -side * 1.0);
+    const brow = oval(dragonHead, spikeColor, side * .14, .15, .27, .12, .04, .07);
+    brow.rotation.z = side * .5;
+  }
+  dragonHead.add(crown);
+  // 上あごの牙と、開く下あご
+  const fangs = new THREE.Group();
+  snout.add(fangs);
+  // 鼻の穴と、鼻先のうろこのとげ
+  for (const side of [-1, 1]) {
+    oval(fangs, '#1a0a0a', side * .05, -.02, .44, .022, .016, .02);
+    const ridge = mesh(fangs, new THREE.ConeGeometry(.035, .12, 6), spikeColor, side * .06, .04, .3);
+    ridge.rotation.x = -.6;
+  }
+  for (const side of [-1, 1]) {
+    for (const [x, z, h] of [[.1, .36, .16], [.12, .22, .11]]) {
+      const fang = mesh(fangs, new THREE.ConeGeometry(.028, h, 8), bone, side * x, -.2, z);
+      fang.rotation.x = Math.PI;
+    }
+  }
+  const jaw = new THREE.Group();
+  jaw.position.set(0, -.18, .08);
+  snout.add(jaw);
+  oval(jaw, scale, 0, -.03, .18, .15, .06, .2);
+  oval(jaw, '#5a0f14', 0, .015, .18, .12, .03, .17);
+  for (const side of [-1, 1]) {
+    const lower = mesh(jaw, new THREE.ConeGeometry(.022, .1, 8), bone, side * .09, .05, .3);
+    lower.rotation.x = 0;
+  }
+  // 背中のとげ
+  const spikes = new THREE.Group();
+  body.add(spikes);
+  [[.42, .2], [.18, .3], [-.06, .34], [-.3, .3], [-.52, .24]].forEach(([z, h], i) => {
+    const spike = mesh(spikes, new THREE.ConeGeometry(.075 + h * .12, h, 6), spikeColor, 0, .9 + (i === 0 ? .12 : 0), z);
+    spike.rotation.x = -.35;
+  });
+  const neckSpikes = [];
+  for (const z of [.12, .26]) neckSpikes.push(mesh(head, new THREE.ConeGeometry(.07, .2, 6), spikeColor, 0, .26, -.2 - z));
+  // つばさ（こうもりの羽のような膜と骨）
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(0, 0);
+  [[.35, .42], [.9, .7], [1.55, .62], [1.4, .25], [1.15, .32], [1.05, .02], [.78, .16], [.62, -.12], [.38, .06], [.16, -.1], [0, 0]]
+    .forEach(([x, y]) => wingShape.lineTo(x, y));
+  const wingGeometry = new THREE.ShapeGeometry(wingShape);
+  const wings = [];
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Group();
+    wing.position.set(side * .2, .92, .12);
+    body.add(wing);
+    const sheet = new THREE.Mesh(wingGeometry, membrane);
+    sheet.castShadow = true;
+    sheet.scale.x = side;
+    wing.add(sheet);
+    const arm = new THREE.CatmullRomCurve3([[0,0,0],[.35*side,.42,0],[.9*side,.7,0],[1.55*side,.62,0]].map(q => new THREE.Vector3(...q)));
+    mesh(wing, new THREE.TubeGeometry(arm, 20, .035, 8, false), scale, 0, 0, 0);
+    for (const [x, y] of [[1.4, .25], [1.05, .02], [.62, -.12]]) {
+      const finger = new THREE.CatmullRomCurve3([new THREE.Vector3(.9 * side, .7, 0), new THREE.Vector3(x * side, y, 0)]);
+      mesh(wing, new THREE.TubeGeometry(finger, 6, .018, 6, false), scale, 0, 0, 0);
+    }
+    const claw = mesh(wing, new THREE.ConeGeometry(.04, .14, 8), bone, .9 * side, .78, 0);
+    claw.rotation.z = -side * .4;
+    wing.rotation.y = -side * .5;
+    wings.push(wing);
+  }
+  // 足のつめ
+  const claws = [];
+  legs.forEach(leg => {
+    for (const x of [-.06, 0, .06]) {
+      const claw = mesh(leg, new THREE.ConeGeometry(.024, .1, 8), bone, x, -.4, .17);
+      claw.rotation.x = Math.PI / 2;
+      leg.add(claw);
+      claws.push(claw);
+    }
+  });
+  // 竜のしっぽ（長く、先が矢じりのようにとがる）
+  const dragonTail = new THREE.Group();
+  const tailCurve = new THREE.CatmullRomCurve3([[0,0,0],[0,-.12,-.42],[.1,-.42,-.85],[.32,-.66,-1.3],[.55,-.7,-1.7]].map(q => new THREE.Vector3(...q)));
+  mesh(dragonTail, new THREE.TubeGeometry(tailCurve, 40, .1, 10, false), scale, 0, 0, 0);
+  [.25, .45, .65, .82].forEach(t => {
+    const point = tailCurve.getPointAt(t);
+    const spike = mesh(dragonTail, new THREE.ConeGeometry(.06, .18, 6), spikeColor, point.x, point.y + .1, point.z);
+    spike.rotation.x = -.4;
+  });
+  const end = tailCurve.getPoint(1);
+  const blade = mesh(dragonTail, new THREE.ConeGeometry(.17, .38, 4), spikeColor, end.x + .06, end.y, end.z - .14);
+  blade.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tailCurve.getTangent(1));
+  blade.scale.z = .35;
+  tails.dragon = dragonTail;
+  tail.add(dragonTail);
+  // 炎
+  // 明るい部屋でも白っぽくならないよう、ふつうの重ね方で色をこくする
+  const flameMaterial = new THREE.MeshBasicMaterial({color:'#ff5a00', transparent:true, opacity:.9, depthWrite:false});
+  const flameCore = new THREE.MeshBasicMaterial({color:'#ffd23a', transparent:true, opacity:.95, depthWrite:false});
+  const flames = new THREE.Group();
+  snout.add(flames);
+  const flameBits = Array.from({length:16}, (_, i) => {
+    const bit = new THREE.Mesh(sphere, i % 3 ? flameMaterial : flameCore);
+    flames.add(bit);
+    return bit;
+  });
+  flames.visible = false;
+  const dragonParts = [dragonHead, fangs, jaw, spikes, ...neckSpikes, ...wings, ...claws];
+
   const aura = new THREE.Group();
   dog.add(aura);
   const glow = new THREE.MeshBasicMaterial({color:'#bfe9ff', transparent:true, opacity:.88, depthWrite:false});
-  const halo = new THREE.Mesh(new THREE.RingGeometry(.92, 1.04, 54),
-    new THREE.MeshBasicMaterial({color:'#7fd0ff', transparent:true, opacity:.6, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending}));
+  const haloMaterial = new THREE.MeshBasicMaterial({color:'#7fd0ff', transparent:true, opacity:.6, side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending});
+  const halo = new THREE.Mesh(new THREE.RingGeometry(.92, 1.04, 54), haloMaterial);
   halo.rotation.x = -Math.PI / 2;
   halo.position.y = .055;
   aura.add(halo);
@@ -181,6 +307,7 @@ export function createDog({world, edge, pathClear, catPosition}) {
   const mealColors = {kibble:'#b67a49', fish:'#9ab9c2', feast:'#bc8553', salmon:'#dc865c', royal:'#b75050'};
 
   let form = dogForms[0];
+  let dragonMode = false;
   let size = form.size;
   let desiredSize = size;
   let heading = -2.2;
@@ -200,10 +327,39 @@ export function createDog({world, edge, pathClear, catPosition}) {
     fur.color.set(form.fur);
     belly.color.set(form.belly);
     eyeColor.color.set(form.eye);
+    const dragon = !!form.dragon;
+    dragonParts.forEach(part => { part.visible = dragon; });
+    crown.visible = !!form.crown;
+    cheeks.forEach(cheek => { cheek.visible = !dragon; });
+    muzzle.material = dragon ? scale : belly;
+    nose.visible = !dragon;
+    eyes.forEach(eye => { eye.scale.x = dragon ? .75 : 1; });
+    if (dragon) {
+      fur.color.set(form.fur);
+      scale.color.set(form.fur);
+      membrane.color.set(form.fur).multiplyScalar(.62);
+      hornColor.color.set(form.horn);
+      spikeColor.color.set(form.spike);
+      wings.forEach(wing => wing.scale.setScalar(form.wings));
+      eyeColor.emissive.set(form.eye);
+      eyeColor.emissiveIntensity = 1.6;
+      flameMaterial.color.set(form.aura === 'dark' ? '#7a0fe0' : '#ff5a00');
+      flameCore.color.set(form.aura === 'dark' ? '#ff2a4a' : '#ffd23a');
+      glow.color.set(form.aura === 'dark' ? '#ff4a4a' : '#ffb347');
+      haloMaterial.color.set(form.aura === 'dark' ? '#9a1fff' : '#ff6a1a');
+      light.color.set(form.aura === 'dark' ? '#d43bff' : '#ff8a2a');
+    } else {
+      eyeColor.emissive.set('#000000');
+      glow.color.set('#bfe9ff');
+      haloMaterial.color.set('#7fd0ff');
+      light.color.set('#9fdcff');
+    }
+    torso.scale.set(dragon ? .4 : .34, dragon ? .35 : .31, (dragon ? .72 : .62));
+    legs.forEach(leg => { leg.scale.x = leg.scale.z = dragon ? 1.35 : 1; });
     floppyEars.forEach(ear => { ear.visible = form.ears === 'flop'; });
     pointyEars.forEach(ear => { ear.visible = form.ears === 'up'; });
     Object.entries(tails).forEach(([kind, part]) => { part.visible = kind === form.tail; });
-    snout.scale.set(1, 1, form.snout);
+    snout.scale.set(1, form.dragon ? .82 : 1, form.snout);
     head.scale.setScalar(form.head);
     masks.forEach(mask => { mask.visible = !!form.mask; });
     bandana.visible = !!form.bandana;
@@ -214,19 +370,19 @@ export function createDog({world, edge, pathClear, catPosition}) {
     // 足の長さに合わせて体の高さを変え、足先が床につくようにする
     legs.forEach(leg => { leg.scale.y = form.legs; });
     body.userData.legLift = .46 * (form.legs - 1);
-    torso.scale.set(.34, .31, .62 + (form.snout - 1) * .1);
     aura.visible = !!form.aura;
     desiredSize = form.size + .25 * (xp / (xp + 25));
+    dragonMode = dragon;
   }
 
   function chooseDestination() {
-    const limit = edge - 1.5;
+    const limit = edge - 1.5 - Math.max(0, size - 1) * .8;
     const cat = catPosition();
     for (let attempt = 0; attempt < 24; attempt++) {
       const x = (Math.random() * 2 - 1) * limit;
       const z = (Math.random() * 2 - 1) * limit;
       if (Math.hypot(x - dog.position.x, z - dog.position.z) < 1.8) continue;
-      if (Math.hypot(x - cat.x, z - cat.z) < 2.2) continue;
+      if (Math.hypot(x - cat.x, z - cat.z) < 2.2 + size) continue;
       if (!pathClear(dog.position.x, dog.position.z, x, z)) continue;
       target.set(x, 0, z);
       return;
@@ -282,25 +438,26 @@ export function createDog({world, edge, pathClear, catPosition}) {
     let headTilt = 0;
     let wag = 4;
     let amount = 0;
+    let roar = 0;
     if (action === 'walk') {
       const dx = target.x - dog.position.x;
       const dz = target.z - dog.position.z;
       const distance = Math.hypot(dx, dz);
       const cat = catPosition();
       // 猫に近づきすぎたら、行き先を変える
-      if (!meal && dodgeTime <= 0 && Math.hypot(cat.x - dog.position.x, cat.z - dog.position.z) < 1.3) {
+      if (!meal && dodgeTime <= 0 && Math.hypot(cat.x - dog.position.x, cat.z - dog.position.z) < .6 + size * .8) {
         dodgeTime = 1.5;
         chooseDestination();
       }
       if (distance > .09) {
         const angle = Math.atan2(dx, dz);
         heading += Math.atan2(Math.sin(angle - heading), Math.cos(angle - heading)) * Math.min(1, dt * 7);
-        const step = Math.min(distance, dt * 1.6);
+        const step = Math.min(distance, dt * (dragonMode ? 1.25 : 1.6));
         dog.position.x += dx / distance * step;
         dog.position.z += dz / distance * step;
-        gait += dt * 13;
+        gait += dt * (dragonMode ? 8 : 13);
         walking = true;
-        hop = Math.abs(Math.sin(gait)) * .05;
+        hop = Math.abs(Math.sin(gait)) * (dragonMode ? .03 : .05);
         wag = 10;
       } else if (meal) {
         setAction('eat');
@@ -334,6 +491,11 @@ export function createDog({world, edge, pathClear, catPosition}) {
         headTilt = (.55 + Math.sin(actionTime * 18) * .05) * amount;
         heading += Math.sin(actionTime * 2.5) * dt * .8;
         wag = 6;
+      } else if (dragonMode) {
+        // ほえて炎をはく
+        roar = amount;
+        headTilt = -.45 * amount;
+        wag = 3;
       } else {
         hop = Math.abs(Math.sin(actionTime * 7)) * .22 * amount;
         wag = 16;
@@ -350,7 +512,26 @@ export function createDog({world, edge, pathClear, catPosition}) {
     head.position.y = 1.0 - (action === 'eat' ? .2 * amount : 0);
     head.rotation.z = action === 'sit' ? Math.sin(time * 1.6) * .12 * amount : 0;
     tail.rotation.y = Math.sin(time * wag) * .5;
-    tongue.visible = walking || action === 'play' || action === 'sit';
+    tongue.visible = !dragonMode && (walking || action === 'play' || action === 'sit');
+    if (dragonMode) {
+      jaw.rotation.x = .08 + roar * .55 + (action === 'eat' ? Math.abs(Math.sin(actionTime * 9)) * .3 : 0);
+      tail.rotation.y = Math.sin(time * 1.4) * .35;
+      tail.rotation.x = 0;
+      wings.forEach((wing, i) => {
+        const side = i ? 1 : -1;
+        const flap = roar ? .55 + Math.sin(time * 9) * .35 : Math.sin(time * 1.8) * .1;
+        wing.rotation.z = side * (flap - .1);
+      });
+      flames.visible = roar > .3;
+      if (flames.visible) {
+        flameBits.forEach((bit, i) => {
+          const t = (i / flameBits.length + time * 2.2) % 1;
+          const spread = .04 + t * .34;
+          bit.position.set(Math.sin(i * 7.1 + time * 9) * spread, -.2 - t * .25 + Math.cos(i * 3.3 + time * 7) * spread * .5, .45 + t * 1.6);
+          bit.scale.setScalar((.06 + t * .2) * (1 - t * .55) * roar);
+        });
+      }
+    } else flames.visible = false;
     nose.scale.y = .05 * (action === 'sniff' ? 1 + Math.sin(actionTime * 30) * .15 : 1);
     legs.forEach((leg, index) => {
       let swing = walking ? Math.sin(gait + (index === 0 || index === 3 ? 0 : Math.PI)) * .45 : 0;
@@ -392,7 +573,7 @@ export function createDog({world, edge, pathClear, catPosition}) {
     group: dog,
     get present() { return dog.visible; },
     get size() { return desiredSize; },
-    get label() { return labels[action]; },
+    get label() { return (dragonMode ? dragonLabels : labels)[action]; },
     applyForm, update, animate, feed, resetMeals, setPresent
   };
 }
