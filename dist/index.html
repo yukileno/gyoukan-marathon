@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>業間マラソンの足跡</title>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マラソンの足跡</title>
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at top,#35417b 0,#111830 55%,#0b1124 100%) fixed;color:#f8f5ff;font:16px system-ui,sans-serif}main{max-width:790px;margin:auto;padding:20px 14px 44px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(27px,7vw,48px);line-height:1.05;margin:0;font-weight:950}h2{font-size:clamp(24px,6vw,35px);line-height:1.1}h3{margin-top:24px}section{padding:clamp(14px,4vw,25px);margin-bottom:16px;border-radius:24px;background:#1b2444;border:1px solid #526295;box-shadow:0 8px 0 #0d132a77;scroll-margin-top:64px}
 .game-header,.room-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.game-header{padding:10px 1px 16px}.eyebrow{font-weight:850;letter-spacing:.1em;color:#9cf3df;font-size:.83rem;margin:0 0 6px}
@@ -11,15 +11,16 @@ button{border:0;border-radius:12px;background:#a0f1db;color:#123b35;padding:11px
 .entry-heading{display:flex;gap:8px 12px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
 .entry-heading h2{margin:0}.entry-heading time{color:#e6defb;font-variant-numeric:tabular-nums}
 .entry-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
-.entry-form label,.entry-form #runHelp{grid-column:1/-1}.entry-form label{font-weight:800}
+.entry-form label,.entry-form #runHelp,.entry-form #distanceHelp{grid-column:1/-1}.entry-form label{font-weight:800}
 .entry-input{display:flex;align-items:center;gap:8px}.entry-input input{font-size:1.22rem;font-weight:800;min-width:0}.entry-input input::placeholder{color:#b5c3e7}
 .entry-form button{background:#ffcd70;color:#392654;box-shadow:0 4px 0 #b86a69;padding-inline:12px}
-.entry-form #runHelp{color:#f0eaff;font-size:.88rem;margin:4px 0 0}
+.entry-form #runHelp,.entry-form #distanceHelp{color:#f0eaff;font-size:.88rem;margin:4px 0 0}
+.entry-input select{font-size:1.22rem;font-weight:800;min-width:0;max-width:170px}
 .confirmed-run p{margin:0}.laps strong{font-size:clamp(35px,9vw,64px);line-height:1.05;color:white}
 .locked{font-size:.88rem;vertical-align:middle;color:#a4f4de;background:#183b47;border-radius:999px;padding:4px 8px;margin-left:5px}
 .run-reward{color:#ffe09b;font-weight:700;margin:0}.run-reward:empty{display:none}
 .reward-pop{animation:reward .35s ease-out}@keyframes reward{from{transform:translateY(3px) scale(.91);opacity:.65}to{transform:none;opacity:1}}
-.mission details,.mission #error{margin:0}.mission #error{color:#ffbdc6}
+.mission details,.mission #error,.mission #distanceError{margin:0}.mission #error,.mission #distanceError{color:#ffbdc6}
 @media(max-width:450px){.entry-form{grid-template-columns:1fr}.entry-form button{min-height:46px}.entry-input input{max-width:130px}}
 
 .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.room-heading h2{margin:0 0 12px;overflow-wrap:anywhere}.room-heading button{flex-shrink:0}input,select{display:block;width:100%;max-width:100%;padding:9px;border:1px solid #7586bd;border-radius:9px;font:inherit;color:white;background:#101a36}#nameForm,#decorate{margin:8px 0 12px}#furnitureHint{font-size:.85rem;color:#c7d6fb}
@@ -37,7 +38,7 @@ body{padding-bottom:52px}.teacher-open{position:fixed;bottom:max(12px,env(safe-a
 <link rel="stylesheet" href="theme.css">
 <main>
 <header class="game-header">
-<h1>業間マラソンの足跡</h1>
+<h1>マラソンの足跡</h1>
 <div class="wallet" aria-label="持っているコイン"><span aria-hidden="true">●</span><strong id="coins">0</strong><small>コイン</small></div>
 </header>
 <nav class="game-nav" aria-label="ゲームのメニュー"><a href="#record">周回入力</a><a href="#room">ねこの部屋</a><a href="#shop">ショップ</a><a href="#certificate">賞状</a></nav>
@@ -46,7 +47,7 @@ body{padding-bottom:52px}.teacher-open{position:fixed;bottom:max(12px,env(safe-a
 <button type="button" id="previewEnd" class="quiet">試用を終了</button>
 </div>
 <section id="record" class="mission">
-<div class="entry-heading"><h2>今日の周回数</h2><time id="today"></time></div>
+<div class="entry-heading"><h2>今日の業間マラソンの周回数</h2><time id="today"></time></div>
 <form id="runForm" class="entry-form">
 <label for="lapInput">何周走った？</label>
 <div class="entry-input"><input id="lapInput" type="number" inputmode="numeric" min="1" max="12" step="1" required placeholder="1〜12" aria-describedby="runHelp"><span>周</span></div>
@@ -60,6 +61,22 @@ body{padding-bottom:52px}.teacher-open{position:fixed;bottom:max(12px,env(safe-a
 <p id="runReward" class="run-reward" role="status"></p>
 <p id="error" role="alert" hidden></p>
 <details><summary>日別の記録 ・ 合計 <b id="all">0</b> 周</summary><ul id="history"></ul></details>
+</section>
+<section id="practice" class="mission">
+<div class="entry-heading"><h2>昨日運動した距離</h2><time id="yesterday"></time></div>
+<form id="distanceForm" class="entry-form">
+<label for="distanceInput">昨日、自主練で何メートル運動した？</label>
+<div class="entry-input"><select id="distanceInput" required aria-describedby="distanceHelp"><option value="">えらんでね</option><option value="100">100</option><option value="200">200</option><option value="300">300</option><option value="400">400</option><option value="500">500</option><option value="600">600</option><option value="700">700</option><option value="800">800</option><option value="900">900</option><option value="1000">1000</option><option value="1100">1100</option><option value="1200">1200</option><option value="1300">1300</option><option value="1400">1400</option><option value="1500">1500</option></select><span>m</span></div>
+<button id="confirmDistance">確定してコインを受け取る</button>
+<p id="distanceHelp">100〜1500m。100mで10コイン。確定後は変更できません。</p>
+</form>
+<div id="confirmedDistance" class="confirmed-run" hidden>
+<p class="laps"><strong id="distanceCount"></strong> m <span class="locked">確定済み</span></p>
+<p>昨日の運動距離は確定しました。</p>
+</div>
+<p id="distanceReward" class="run-reward" role="status"></p>
+<p id="distanceError" role="alert" hidden></p>
+<details><summary>日別の記録 ・ 合計 <b id="distanceAll">0</b> m</summary><ul id="distanceHistory"></ul></details>
 </section>
 <section id="room">
 <div class="room-heading"><div><p class="eyebrow">ねこの部屋</p><h2 id="petName">こはく</h2></div><button id="rename" class="quiet" aria-expanded="false" aria-controls="nameForm">名前をつける</button></div>
@@ -134,6 +151,37 @@ function refreshRecords() {
   }
 }
 refreshRecords();
+
+// 自主練の距離（運動した日ごとに m で保存。100m で10コイン）
+const distanceKey = 'gyoukan-marathon-distance-v1';
+const distanceMax = 1500;
+const yesterday = () => {
+  const [y, m, d] = today().split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+};
+let distances = {};
+let distancesReadable = true;
+let distanceDraftDay;
+let distanceConfirming = false;
+const distanceDates = () => Object.keys(distances).sort();
+const distanceTotal = () => distanceDates().reduce((total, day) => total + distances[day], 0);
+const distanceCoins = meters => Math.floor(meters / 100) * 10;
+function refreshDistances() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(distanceKey) || '{}');
+    distances = Object.fromEntries(Object.entries(stored).filter(([day, meters]) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isSafeInteger(meters) && meters >= 0 && meters <= distanceMax && meters % 100 === 0));
+    distancesReadable = true;
+  } catch {
+    distancesReadable = false;
+    setDistanceError('保存した距離の記録を読み込めませんでした。');
+  }
+}
+function setDistanceError(text) {
+  el('distanceError').textContent = text;
+  el('distanceError').hidden = !text;
+}
+refreshDistances();
 const foods = [
   {id:'kibble', name:'カリカリ', cost:20, xp:1},
   {id:'fish', name:'おさかな', cost:40, xp:3},
@@ -193,7 +241,7 @@ const stages = [
 }));
 const growth = () => foods.reduce((xp, food) => xp + food.xp * (game.fed[food.id] || 0), 0);
 const stageIndex = xp => stages.findLastIndex(stage => xp >= stage.xp);
-const balance = (laps = sum(dates())) => laps * 10 - costOf(foods, game.fed) - costOf(foods, game.pantry) - costOf(furniture, game.owned);
+const balance = (laps = sum(dates())) => laps * 10 + distanceCoins(distanceTotal()) - costOf(foods, game.fed) - costOf(foods, game.pantry) - costOf(furniture, game.owned);
 function setError(text) {
   el('error').textContent = text;
   el('error').hidden = !text;
@@ -392,6 +440,29 @@ function render() {
     row.textContent = dateText(date) + '　' + records[date] + '周';
     return row;
   }));
+  renderDistance();
+}
+function renderDistance() {
+  const day = yesterday();
+  if (distanceDraftDay !== day) {
+    distanceDraftDay = day;
+    el('distanceInput').value = '';
+    el('distanceReward').textContent = '';
+    updateDistanceButton();
+  }
+  el('yesterday').dateTime = day;
+  el('yesterday').textContent = dateText(day);
+  const confirmed = Object.hasOwn(distances, day);
+  el('distanceForm').hidden = confirmed;
+  el('confirmedDistance').hidden = !confirmed;
+  el('distanceCount').textContent = confirmed ? distances[day] : '';
+  el('confirmDistance').disabled = !distancesReadable || distanceConfirming;
+  el('distanceAll').textContent = distanceTotal();
+  el('distanceHistory').replaceChildren(...distanceDates().reverse().map(date => {
+    const row = document.createElement('li');
+    row.textContent = dateText(date) + '　' + distances[date] + 'm';
+    return row;
+  }));
 }
 function hidePreview() {
   el('preview').hidden = true;
@@ -449,6 +520,52 @@ el('lapInput').oninput = () => {
   const laps = el('lapInput').valueAsNumber;
   el('confirmRun').textContent = Number.isInteger(laps) && laps >= 1 && laps <= 12 ?
     '確定して ' + laps * 10 + ' コインを受け取る' : '確定してコインを受け取る';
+};
+function updateDistanceButton() {
+  const meters = Number(el('distanceInput').value);
+  el('confirmDistance').textContent = meters ?
+    '確定して ' + distanceCoins(meters) + ' コインを受け取る' : '確定してコインを受け取る';
+}
+el('distanceInput').onchange = updateDistanceButton;
+function confirmDistance(day, meters) {
+  refreshDistances();
+  if (!distancesReadable) return;
+  if (yesterday() !== day) {
+    setDistanceError('日付が変わりました。もう一度、昨日の距離をえらんでください。');
+    return;
+  }
+  if (Object.hasOwn(distances, day)) {
+    setDistanceError('');
+    return;
+  }
+  try {
+    const updated = {...distances, [day]:meters};
+    localStorage.setItem(distanceKey, JSON.stringify(updated));
+    distances = updated;
+  } catch {
+    setDistanceError('このブラウザに記録を保存できません。');
+    return;
+  }
+  setDistanceError('');
+  hidePreview();
+  el('distanceReward').textContent = '＋' + distanceCoins(meters) + 'コインを受け取りました！ 自主練、えらい！';
+  el('distanceReward').classList.add('reward-pop');
+}
+el('distanceForm').onsubmit = async event => {
+  event.preventDefault();
+  const day = distanceDraftDay;
+  const meters = Number(el('distanceInput').value);
+  if (distanceConfirming || !Number.isInteger(meters) || meters < 100 || meters > distanceMax || meters % 100) return;
+  distanceConfirming = true;
+  el('confirmDistance').disabled = true;
+  try {
+    await (navigator.locks ? navigator.locks.request(distanceKey, () => confirmDistance(day, meters)) : confirmDistance(day, meters));
+  } catch {
+    setDistanceError('確定できませんでした。もう一度お試しください。');
+  } finally {
+    distanceConfirming = false;
+    render();
+  }
 };
 const teacherDialog = el('teacherDialog');
 const teacherStatus = el('teacherStatus');
@@ -599,10 +716,11 @@ el('copy').onclick = async () => {
 };
 el('form').oninput = hidePreview;
 document.addEventListener('marathon-cat-ready', renderCat);
-window.addEventListener('focus', () => { refreshRecords(); render(); });
+window.addEventListener('focus', () => { refreshRecords(); refreshDistances(); render(); });
 window.addEventListener('storage', event => {
-  if (event.key === storageKey || event.key === null) {
+  if (event.key === storageKey || event.key === distanceKey || event.key === null) {
     refreshRecords();
+    refreshDistances();
     hidePreview();
     render();
   }
@@ -803,7 +921,7 @@ el('form').onsubmit = event => {
   const busy = () => {
     const active = document.activeElement;
     return (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) ||
-      el('lapInput').value !== '' || !el('nameForm').hidden || !el('preview').hidden ||
+      el('lapInput').value !== '' || el('distanceInput').value !== '' || !el('nameForm').hidden || !el('preview').hidden ||
       el('student').value !== '' || el('teacherDialog').open || !el('previewBanner').hidden;
   };
   async function checkForUpdate() {

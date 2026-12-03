@@ -68,19 +68,20 @@ h2,h3 { color: #65334d; }
 .eyebrow { color: #86436a; }
 .mission { background: linear-gradient(115deg,#fff6e8,#fce4ef); }
 .entry-heading h2,.laps strong { color: #6d304d; }
-.entry-heading time,.entry-form #runHelp,.laps { color: var(--muted); }
+.entry-heading time,.entry-form #runHelp,.entry-form #distanceHelp,.laps { color: var(--muted); }
 .entry-form button {
   color: #fff;
   background: linear-gradient(110deg,#b33d6a,#aa3554);
   box-shadow: 0 4px 0 #80264a;
 }
-.run-reward,.mission #error { color: #941d4f; }
+.run-reward,.mission #error,.mission #distanceError { color: #941d4f; }
 .locked { background: #dcf4e8; color: #29644f; }
 button { background: #ffdfe9; color: #722749; }
 button.quiet { background: #f5e9f5; color: #633c68; }
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible { outline-color: #8d4880; }
 button:disabled { opacity: .67; }
 input,select { color: var(--ink); background: #fffdfc; border-color: #c494ad; }
+.entry-input select { color: var(--ink); }
 .entry-input input::placeholder { color: #7c6675; }
 .room-heading > div,.shop-heading { position: relative; padding-left: 49px; }
 .room-heading > div::before,.shop-heading::before {
