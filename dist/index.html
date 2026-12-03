@@ -484,9 +484,20 @@ teacherDialog.addEventListener('close', () => {
   teacherUnlocked = false;
   el('teacherGate').reset();
 });
-el('teacherGate').onsubmit = event => {
+// PINはそのまま書かず、PBKDF2のハッシュ値だけを置く（変えるときは README の手順で作り直す）
+const teacherPinHash = 'b25d127dcbdd598fcd22ec5d809b05a69523dd36c8990f94508a7a3a683d28dc';
+async function teacherPinMatches(pin) {
+  try {
+    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:new TextEncoder().encode('gyoukan-marathon-teacher'), iterations:300000}, key, 256);
+    return [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, '0')).join('') === teacherPinHash;
+  } catch {
+    return false;
+  }
+}
+el('teacherGate').onsubmit = async event => {
   event.preventDefault();
-  if (el('teacherPin').value !== '0168') {
+  if (!await teacherPinMatches(el('teacherPin').value)) {
     teacherStatus.textContent = 'PINコードが違います。';
     el('teacherPin').select();
     return;

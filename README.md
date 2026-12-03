@@ -39,6 +39,16 @@ npm run build
 
 動作確認は `dist/` を静的HTTPサーバーで配信して開きます（例: `python -m http.server 8765 -d dist`）。
 
+## 先生メニューのPINを変える
+
+PINはそのまま書かず、ハッシュ値だけを `dist/index.html` の `teacherPinHash` に置いています。新しいPIN（例: 1234）のハッシュ値を次のコマンドで作り、その値に書きかえます。
+
+```powershell
+node -e "console.log(require('crypto').pbkdf2Sync('1234','gyoukan-marathon-teacher',300000,32,'sha256').toString('hex'))"
+```
+
+記録はブラウザ内に保存されるため、詳しい人がブラウザの開発者ツールを使えば書きかえられます。PINは子どもが気軽に開けないようにするためのものです。
+
 ## 公開
 
 `main` に push すると、GitHub Actions が `dist/` を GitHub Pages に公開します（1〜2分で反映）。開きっぱなしのタブは、3分ごとと、タブに戻ったときに新しい版を確認します。入力の途中でなければ自動で再読みこみし、途中なら「いま更新する」ボタンを出します。
