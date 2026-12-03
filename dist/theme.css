@@ -152,3 +152,7 @@ input,select { color: var(--ink); background: #fffdfc; border-color: #c494ad; }
 .shop-card button.purchase-success{background:#d7f2de;color:#24523d;opacity:1}
 .shop-card .purchase-count{color:#825318;font-size:.83rem;font-weight:750}
 .shop-card button:active:not(:disabled),#feedCat:active:not(:disabled){transform:translateY(2px)}
+
+/* 新しいバージョンのお知らせ（自動更新チェック） */
+.update-bar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);padding:10px 16px;color:var(--ink);background:#fff8f7;border:2px solid var(--rose);border-radius:14px;box-shadow:0 6px 20px #71475e59;font-weight:750}
+.update-bar button{padding:6px 14px;border-radius:999px}

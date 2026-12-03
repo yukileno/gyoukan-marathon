@@ -774,4 +774,45 @@ el('form').onsubmit = event => {
   canvas.setAttribute('aria-label', name + 'さん、' + start + 'から' + end + 'まで、合計' + laps + '周');
   el('preview').hidden = false;
 };
+</script>
+<script>
+// 新しいバージョンの自動チェック（タブを開きっぱなしの端末向け）
+// index.html の Last-Modified / ETag が読みこみ時から変わっていたら更新する
+(() => {
+  let base = null, notified = false;
+  const signature = async () => {
+    try {
+      const res = await fetch('index.html', {method:'HEAD', cache:'no-store'});
+      if (!res.ok) return null;
+      const sig = (res.headers.get('last-modified') || '') + '|' + (res.headers.get('etag') || '');
+      return sig === '|' ? null : sig;
+    } catch { return null; }
+  };
+  // 入力の途中・賞状づくり・先生メニューを開いているときは、勝手に再読みこみしない
+  const busy = () => {
+    const active = document.activeElement;
+    return (active && /^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)) ||
+      el('lapInput').value !== '' || !el('nameForm').hidden || !el('preview').hidden ||
+      el('student').value !== '' || el('teacherDialog').open || !el('previewBanner').hidden;
+  };
+  async function checkForUpdate() {
+    if (notified) return;
+    const sig = await signature();
+    if (!sig) return;
+    if (base === null) { base = sig; return; }
+    if (sig === base) return;
+    notified = true;
+    if (!busy()) { location.reload(); return; }
+    const bar = document.createElement('div');
+    bar.className = 'update-bar';
+    bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span>新しいバージョンがあるよ！</span><button type="button">いま更新する</button>';
+    bar.querySelector('button').onclick = () => location.reload();
+    document.body.appendChild(bar);
+  }
+  checkForUpdate();
+  setInterval(checkForUpdate, 3 * 60 * 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
+  window.addEventListener('focus', checkForUpdate);
+})();
 </script><script type="module" src="room3d.js"></script></html>

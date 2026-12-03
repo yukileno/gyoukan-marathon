@@ -1,0 +1,4 @@
+node_modules/
+# 使っていない3Dモデル（試作用。ゲームからは読みこんでいない）
+/orange-tabby.glb
+.claude/
