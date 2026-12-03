@@ -24,7 +24,8 @@ button{border:0;border-radius:12px;background:#a0f1db;color:#123b35;padding:11px
 @media(max-width:450px){.entry-form{grid-template-columns:1fr}.entry-form button{min-height:46px}.entry-input input{max-width:130px}}
 
 .row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.room-heading h2{margin:0 0 12px;overflow-wrap:anywhere}.room-heading button{flex-shrink:0}input,select{display:block;width:100%;max-width:100%;padding:9px;border:1px solid #7586bd;border-radius:9px;font:inherit;color:white;background:#101a36}#nameForm,#decorate{margin:8px 0 12px}#furnitureHint{font-size:.85rem;color:#c7d6fb}
-#scene{position:relative;isolation:isolate;aspect-ratio:1.55;overflow:hidden;border-radius:18px;background:#3f5f70}.cat-placeholder{display:grid;place-items:center;position:absolute;inset:0;font-size:clamp(60px,19vw,123px)}.room-3d .cat-placeholder{display:none}.room-3d canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;touch-action:none;cursor:grab}.room-3d canvas:active{cursor:grabbing}.level-chip{position:absolute;z-index:1;left:9px;top:9px;padding:6px 10px;border-radius:10px;background:#141c37e8;color:#fff;display:grid;line-height:1.2;pointer-events:none}.level-chip span{font-size:.77rem;color:#fbd47c;font-weight:850}.level-chip strong{font-size:.9rem}.growth{margin-top:13px;background:#111a34;border-radius:12px;padding:11px 13px}.growth p{margin:0}.growth progress{width:100%;height:14px;accent-color:#b183ff}#roomMode{margin:.7em 0;color:#c7d6fb;font-size:.85rem}#catStatus,#shopStatus{color:#aef3df;font-weight:800;margin:8px 0 0}#catStatus:empty,#shopStatus:empty{display:none}
+#scene{position:relative;isolation:isolate;aspect-ratio:1.55;overflow:hidden;border-radius:18px;background:#3f5f70}.cat-placeholder{display:grid;place-items:center;position:absolute;inset:0;font-size:clamp(60px,19vw,123px)}.room-3d .cat-placeholder{display:none}.room-3d canvas{position:absolute;inset:0;width:100%;height:100%;margin:0;touch-action:none;cursor:grab}.room-3d canvas:active{cursor:grabbing}.level-chip{position:absolute;z-index:1;left:9px;top:9px;padding:6px 10px;border-radius:10px;background:#141c37e8;color:#fff;display:grid;line-height:1.2;pointer-events:none}.level-chip span{font-size:.77rem;color:#fbd47c;font-weight:850}.level-chip strong{font-size:.9rem}.growth{margin-top:13px;background:#111a34;border-radius:12px;padding:11px 13px}.growth p{margin:0}.growth progress{width:100%;height:14px;accent-color:#b183ff}
+.dog-chip{left:auto;right:9px}.dog-heading{margin-top:6px}.dog-heading h3{margin:0 0 8px;overflow-wrap:anywhere}.dog-waiting,.dog-hint{margin:6px 0 0;font-weight:750}.dog-waiting:empty,.dog-hint:empty{display:none}#roomMode{margin:.7em 0;color:#c7d6fb;font-size:.85rem}#catStatus,#shopStatus{color:#aef3df;font-weight:800;margin:8px 0 0}#catStatus:empty,#shopStatus:empty{display:none}
 .shop-count{font-size:.8rem;color:#ffe09b;margin-left:4px}.shop-filter{align-items:center;margin:0 0 12px}.shop-filter select{width:auto}#foods .item-icon{height:clamp(76px,15vw,112px);border-radius:10px;background:radial-gradient(ellipse at 50% 55%,#738ed0,#384b80 71%,#29395d 100%)}#foods .item-icon{grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}#foods .item-icon img{width:100%;height:100%;max-width:none;max-height:none;min-width:0;min-height:0;object-fit:contain;filter:drop-shadow(0 5px 5px #121b39aa)}.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,142px),1fr));gap:9px}.shop-card{padding:12px;border-radius:15px;background:linear-gradient(155deg,#394b77,#282649);border:1px solid #6778a8;display:flex;flex-direction:column;gap:6px}.shop-card p{margin:0;font-size:.83rem;color:#e0e3fa}.shop-card button{margin-top:auto;font-size:.88rem;padding:8px 5px}.item-icon{display:grid;place-items:center;height:48px;font-size:34px}.item-icon img{max-height:48px;max-width:67px}.price{color:#ffe09b;font-size:.85rem;font-weight:750}#certificate canvas{display:block;width:100%;height:auto;margin:14px 0;border-radius:8px;box-shadow:0 8px 20px #080e25aa}[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reward-pop{animation:none}}
 @media print{@page{size:A4 landscape;margin:8mm}body{background:white}main,section{max-width:none;margin:0;padding:0;border:0;box-shadow:none}header,nav,section:not(#certificate),h2,form,#actions{display:none!important}#certificate canvas{margin:0;max-height:190mm;object-fit:contain;border-radius:0;box-shadow:none}}
@@ -76,24 +77,30 @@ body{padding-bottom:52px}.teacher-open{position:fixed;bottom:max(12px,env(safe-a
 </div>
 <p id="distanceReward" class="run-reward" role="status"></p>
 <p id="distanceError" role="alert" hidden></p>
+<p id="dogHint" class="dog-hint"></p>
 <details><summary>日別の記録 ・ 合計 <b id="distanceAll">0</b> m</summary><ul id="distanceHistory"></ul></details>
 </section>
 <section id="room">
-<div class="room-heading"><div><p class="eyebrow">ねこの部屋</p><h2 id="petName">こはく</h2></div><button id="rename" class="quiet" aria-expanded="false" aria-controls="nameForm">名前をつける</button></div>
-<form id="nameForm" class="row" hidden><label>ねこの名前<input id="nameInput" maxlength="16" required></label><button>名前を保存</button><button type="button" id="nameCancel" class="quiet">キャンセル</button></form>
+<div class="room-heading"><div><p class="eyebrow" id="eyebrowRoom">ねこの部屋</p><h2 id="petName">こはく</h2></div><button id="rename" class="quiet" aria-expanded="false" aria-controls="nameForm">名前をつける</button></div>
+<form id="nameForm" class="row" hidden><label><span id="nameLabel">ねこの名前</span><input id="nameInput" maxlength="16" required></label><button>名前を保存</button><button type="button" id="nameCancel" class="quiet">キャンセル</button></form>
+<div id="dogRow" class="room-heading dog-heading" hidden><div><p class="eyebrow">いっしょにくらす犬</p><h3 id="dogName">ポチ</h3></div><button id="dogRename" class="quiet" aria-expanded="false" aria-controls="nameForm">名前をつける</button></div>
+<p id="dogWaiting" class="dog-waiting"></p>
 <div id="decorate" class="row" hidden><label>家具を動かす<select id="furnitureSelect"><option value="">家具を選ぶ</option></select></label><button id="furnitureTurn" class="quiet" disabled>家具を回す</button><span id="furnitureHint"></span></div>
 <div id="feedPanel" class="feed-panel">
-<div class="row"><label>手持ちのエサ<select id="feedSelect"></select></label><button id="feedCat" type="button" disabled>エサをあげる</button></div>
+<div class="row"><label>手持ちのエサ<select id="feedSelect"></select></label><label id="feedTargetLabel" hidden>だれにあげる？<select id="feedTarget"><option value="cat">ねこ</option><option value="dog">いぬ</option></select></label><button id="feedCat" type="button" disabled>エサをあげる</button></div>
 <p id="feedStatus" role="status">ショップでエサを買うと、ここからあげられます。</p>
 </div>
 <div id="scene">
 <span class="cat-placeholder" role="img" aria-label="ねこ">🐈</span>
 <div class="level-chip"><span id="catLevel"></span><strong id="catStage"></strong></div>
+<div id="dogChip" class="level-chip dog-chip" hidden><span id="dogLevel"></span><strong id="dogStage"></strong></div>
 </div>
 <p id="catActivity" class="cat-activity"></p>
+<p id="dogActivity" class="cat-activity"></p>
 <p id="roomMode">ドラッグで視点を回せます。ピンチやホイールで拡大・縮小できます。</p>
-<div id="catControls" class="row" hidden><button id="catMotion" class="quiet">動きを止める</button><button id="catFocus" class="quiet">ねこに寄る</button><button id="catReset" class="quiet">視点をもどす</button></div>
+<div id="catControls" class="row" hidden><button id="catMotion" class="quiet">動きを止める</button><button id="catFocus" class="quiet">ねこに寄る</button><button id="dogFocus" class="quiet" hidden>いぬに寄る</button><button id="catReset" class="quiet">視点をもどす</button></div>
 <div class="growth"><p id="catGoal"></p><progress id="catProgress" aria-label="次の進化までの成長ポイント"></progress></div>
+<div id="dogGrowth" class="growth dog-growth" hidden><p id="dogGoal"></p><progress id="dogProgress" aria-label="犬の次の進化までの成長ポイント"></progress></div>
 <p id="catStatus" role="status"></p>
 </section>
 <section id="shop"><div class="shop-heading"><p class="eyebrow">アイテムショップ</p><h2>エサと家具</h2></div>
@@ -126,7 +133,7 @@ body{padding-bottom:52px}.teacher-open{position:fixed;bottom:max(12px,env(safe-a
 </form>
 <div id="teacherPreview" class="teacher-preview" hidden>
 <button type="button" id="previewStart">無制限コインで試す</button>
-<p id="previewHelp" class="teacher-help">試用中の買い物や育成は、終了時に元に戻ります。</p>
+<p id="previewHelp" class="teacher-help">試用中の買い物や育成は、終了時に元に戻ります。試用中は犬も登場します。</p>
 </div>
 <p id="teacherStatus" role="status"></p>
 </dialog>
@@ -229,7 +236,7 @@ const furniture = [
 ];
 const gameKey = 'gyoukan-marathon-cat-game-v1';
 const costOf = (items, owned) => items.reduce((cost, item) => cost + item.cost * (owned[item.id] || 0), 0);
-let game = {name:'', fed:{}, pantry:{}, owned:{}, poses:{}};
+let game = {name:'', fed:{}, pantry:{}, owned:{}, poses:{}, dogName:'', dogFed:{}, dogArrived:false};
 let gameBeforePreview = null;
 try {
   const saved = JSON.parse(localStorage.getItem(gameKey) || 'null');
@@ -246,8 +253,16 @@ const stages = [
   name
 }));
 const growth = () => foods.reduce((xp, food) => xp + food.xp * (game.fed[food.id] || 0), 0);
+// 犬: 自主練の合計が dogDistance m になると仲間になる。5段階に進化する
+const dogDistance = 3000;
+const dogFinalXp = 60;
+const dogStages = ['子いぬ', 'わんぱくいぬ', 'かけっこいぬ', 'ゆうしゃいぬ', '伝説の銀オオカミ']
+  .map((name, index, names) => ({xp:Math.round(index * dogFinalXp / (names.length - 1)), name}));
+const dogGrowth = () => foods.reduce((xp, food) => xp + food.xp * ((game.dogFed || {})[food.id] || 0), 0);
+const dogStageIndex = xp => dogStages.findLastIndex(stage => xp >= stage.xp);
+const dogName = () => game.dogName || 'ポチ';
 const stageIndex = xp => stages.findLastIndex(stage => xp >= stage.xp);
-const balance = (laps = sum(dates())) => laps * 10 + distanceCoins(distanceTotal()) - costOf(foods, game.fed) - costOf(foods, game.pantry) - costOf(furniture, game.owned);
+const balance = (laps = sum(dates())) => laps * 10 + distanceCoins(distanceTotal()) - costOf(foods, game.fed) - costOf(foods, game.pantry) - costOf(foods, game.dogFed || {}) - costOf(furniture, game.owned);
 function setError(text) {
   el('error').textContent = text;
   el('error').hidden = !text;
@@ -284,7 +299,47 @@ function renderCat() {
   } else {
     el('catGoal').textContent = '最終進化！ エサでさらに少しずつ育ちます。';
   }
-  document.dispatchEvent(new CustomEvent('marathon-cat-update', {detail:{xp, index, owned:game.owned, poses:game.poses, furniture}}));
+  const dog = renderDog();
+  document.dispatchEvent(new CustomEvent('marathon-cat-update', {detail:{xp, index, owned:game.owned, poses:game.poses, furniture, dog}}));
+}
+function renderDog() {
+  const total = distanceTotal();
+  if (!game.dogArrived && total >= dogDistance && saveGame({...game, dogArrived:true})) {
+    el('catStatus').textContent = '子いぬがやってきた！ 名前をつけてあげよう。';
+  }
+  const present = Boolean(game.dogArrived);
+  const rest = Math.max(0, dogDistance - total);
+  el('dogHint').textContent = present ? '' : '自主練の合計が ' + dogDistance + 'm になると、子いぬがやってくる！ あと ' + rest + 'm';
+  el('dogWaiting').textContent = present ? '' : 'あと ' + rest + 'm 自主練すると、子いぬが仲間になるよ。';
+  el('dogRow').hidden = !present;
+  el('dogChip').hidden = !present;
+  el('dogGrowth').hidden = !present;
+  el('feedTargetLabel').hidden = !present;
+  el('eyebrowRoom').textContent = present ? 'ねこと犬の部屋' : 'ねこの部屋';
+  if (!present) {
+    el('feedTarget').value = 'cat';
+    return {present:false};
+  }
+  const xp = dogGrowth();
+  const index = dogStageIndex(xp);
+  const stage = dogStages[index];
+  const next = dogStages[index + 1];
+  el('dogName').textContent = dogName();
+  el('dogActivity').dataset.name = dogName();
+  el('dogRename').textContent = game.dogName ? '名前を変える' : '名前をつける';
+  el('dogLevel').textContent = 'Lv. ' + (index + 1);
+  el('dogStage').textContent = stage.name;
+  el('dogProgress').hidden = !next;
+  if (next) {
+    el('dogProgress').max = next.xp - stage.xp;
+    el('dogProgress').value = xp - stage.xp;
+    el('dogGoal').textContent = dogName() + '：次の進化まであと ' + (next.xp - xp) + ' pt';
+  } else {
+    el('dogGoal').textContent = dogName() + '：最終進化！ エサでさらに少しずつ育ちます。';
+  }
+  el('feedTarget').options[0].textContent = game.name || 'こはく';
+  el('feedTarget').options[1].textContent = dogName();
+  return {present:true, xp, index};
 }
 const pendingPurchases = new Map();
 function celebratePurchase(button) {
@@ -323,6 +378,10 @@ function renderFeed() {
 el('feedCat').onclick = () => {
   const item = foods.find(food => food.id === el('feedSelect').value);
   if (!item || !game.pantry[item.id]) return;
+  if (game.dogArrived && el('feedTarget').value === 'dog') {
+    feedDog(item);
+    return;
+  }
   const previous = stageIndex(growth());
   const pantry = {...game.pantry,[item.id]:game.pantry[item.id]-1};
   const fed = {...game.fed,[item.id]:(game.fed[item.id] || 0)+1};
@@ -335,6 +394,18 @@ el('feedCat').onclick = () => {
   el('catStatus').textContent = current > previous ? '進化！ ' + stages[current].name + 'になった！' : '';
   document.dispatchEvent(new CustomEvent('marathon-cat-feed',{detail:item.id}));
 };
+function feedDog(item) {
+  const previous = dogStageIndex(dogGrowth());
+  const pantry = {...game.pantry,[item.id]:game.pantry[item.id]-1};
+  const dogFed = {...(game.dogFed || {}),[item.id]:((game.dogFed || {})[item.id] || 0)+1};
+  if (!saveGame({...game,pantry,dogFed})) return;
+  render();
+  const current = dogStageIndex(dogGrowth());
+  el('feedStatus').textContent = dogName() + 'に' + item.name + 'を置きました。成長 ＋' + item.xp + ' pt' +
+    (current > previous ? ' ・ ' + dogStages[current].name + 'に進化！' : '');
+  el('catStatus').textContent = current > previous ? '進化！ ' + dogName() + 'が' + dogStages[current].name + 'になった！' : '';
+  document.dispatchEvent(new CustomEvent('marathon-dog-feed',{detail:item.id}));
+}
 
 const shopButtons = new Map();
 const stockLabels = new Map();
@@ -395,22 +466,28 @@ function renderShop() {
     button.setAttribute('aria-label', item.name + '・' + button.textContent);
   }
 }
-function showNameForm(show) {
+let nameTarget = 'cat';
+function showNameForm(show, target = nameTarget) {
+  const opener = target === 'dog' ? el('dogRename') : el('rename');
   el('nameForm').hidden = !show;
-  el('rename').setAttribute('aria-expanded',String(show));
+  el('rename').setAttribute('aria-expanded',String(show && target === 'cat'));
+  el('dogRename').setAttribute('aria-expanded',String(show && target === 'dog'));
+  nameTarget = target;
+  el('nameLabel').textContent = target === 'dog' ? '犬の名前' : 'ねこの名前';
   if (show) {
-    el('nameInput').value = game.name || 'こはく';
+    el('nameInput').value = target === 'dog' ? dogName() : game.name || 'こはく';
     el('nameInput').focus();
     el('nameInput').select();
-  } else el('rename').focus();
+  } else opener.focus();
 }
-el('rename').onclick = () => showNameForm(el('nameForm').hidden);
+el('rename').onclick = () => showNameForm(el('nameForm').hidden || nameTarget !== 'cat', 'cat');
+el('dogRename').onclick = () => showNameForm(el('nameForm').hidden || nameTarget !== 'dog', 'dog');
 el('nameCancel').onclick = () => showNameForm(false);
 el('nameForm').onsubmit = event => {
   event.preventDefault();
   const name = el('nameInput').value.trim();
   if (!name) { el('nameInput').focus(); return; }
-  if (!saveGame({...game,name})) return;
+  if (!saveGame(nameTarget === 'dog' ? {...game,dogName:name} : {...game,name})) return;
   renderCat();
   el('catStatus').textContent = name + 'の名前を保存しました。';
   showNameForm(false);
@@ -752,6 +829,7 @@ el('previewStart').onclick = () => {
   if (gameBeforePreview) endTeacherPreview();
   else {
     gameBeforePreview = game;
+    game = {...game, dogArrived:true};
     el('previewBanner').hidden = false;
     el('previewStart').textContent = '無制限モードを終了';
     teacherDialog.close();

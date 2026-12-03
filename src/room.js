@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {OBJLoader} from 'three/addons/loaders/OBJLoader.js';
 import {MTLLoader} from 'three/addons/loaders/MTLLoader.js';
+import {createDog} from './dog.js';
 
 const sceneBox = document.getElementById('scene');
 const stageMessage = document.getElementById('roomMode');
@@ -523,8 +524,9 @@ function start() {
     switchVuenaClip();
   }
   function canWalkTo(x,z,ignore) {
-    const sx = cat.position.x;
-    const sz = cat.position.z;
+    return pathClear(cat.position.x,cat.position.z,x,z,ignore);
+  }
+  function pathClear(sx,sz,x,z,ignore) {
     return ![...furnitureBounds].some(([id,bounds]) => {
       if (id === ignore) return false;
       const inside = (px,pz) => px >= bounds.min.x && px <= bounds.max.x && pz >= bounds.min.z && pz <= bounds.max.z;
@@ -567,6 +569,10 @@ function start() {
     }
     return false;
   }
+  const dog = createDog({world, edge, pathClear, catPosition:() => cat.position});
+  const dogActivity = document.getElementById('dogActivity');
+  const dogFocus = document.getElementById('dogFocus');
+  let followDog = false;
   const mealQueue = [];
   let meal;
   const bowl = new THREE.Group();
@@ -612,7 +618,12 @@ function start() {
     if (!meal) serveMeal();
     if (!moving || !frame) refresh();
   });
+  document.addEventListener('marathon-dog-feed', ({detail}) => {
+    dog.feed(detail);
+    if (!moving || !frame) refresh();
+  });
   document.addEventListener('marathon-cat-meals-reset', () => {
+    dog.resetMeals();
     mealQueue.length = 0;
     if (!meal) return;
     meal = undefined;
@@ -734,8 +745,12 @@ function start() {
     lastFrame = now;
     if (moving) {
       updateCat(dt);
+      dog.update(dt);
       if (vuenaCat?.visible) vuenaMixer.update(dt);
     }
+    dog.animate(dt, moving);
+    const dogLabel = dog.present ? (dogActivity.dataset.name || 'いぬ') + '：' + dog.label : '';
+    if (dogActivity.textContent !== dogLabel) dogActivity.textContent = dogLabel;
     size = moving ? THREE.MathUtils.lerp(size,desiredSize,Math.min(1,dt*5)) : desiredSize;
     if (aura.visible) {
       halo.scale.setScalar(1 + Math.sin(time*4)*.09);
@@ -752,8 +767,10 @@ function start() {
     shadow.position.set(cat.position.x,.037,cat.position.z);
     shadow.scale.set(.51*size,.77*size,1);
     if (following) {
-      const focusHeight = .65 + Math.max(0, size - 1) * .55;
-      cameraShift.set(cat.position.x - orbit.target.x, focusHeight - orbit.target.y, cat.position.z - orbit.target.z);
+      const pet = followDog && dog.present ? dog.group : cat;
+      const petSize = followDog && dog.present ? dog.size : size;
+      const focusHeight = .65 + Math.max(0, petSize - 1) * .55;
+      cameraShift.set(pet.position.x - orbit.target.x, focusHeight - orbit.target.y, pet.position.z - orbit.target.z);
       camera.position.add(cameraShift);
       orbit.target.add(cameraShift);
     }
@@ -766,8 +783,12 @@ function start() {
     animate(performance.now());
   }
 
-  document.addEventListener('marathon-cat-update', ({detail:{xp,index,owned,poses,furniture}}) => {
+  document.addEventListener('marathon-cat-update', ({detail:{xp,index,owned,poses,furniture,dog:dogState}}) => {
     applyForm(forms[index], xp);
+    if (dogState?.present) dog.applyForm(dogState.index, dogState.xp);
+    dog.setPresent(Boolean(dogState?.present));
+    dogFocus.hidden = !dog.present;
+    surface.setAttribute('aria-label', dog.present ? '猫と犬が歩き回る3Dの部屋' : '猫が歩き回る3Dの部屋');
     syncVuenaCat();
     savedPoses = poses;
     furniture.forEach(({id,name},i) => {
@@ -815,7 +836,19 @@ function start() {
     const distance = currentForm === forms[0] ? 3.85 : 7.4 + Math.max(0, desiredSize - 1) * 3.2;
     const offset = new THREE.Vector3().subVectors(camera.position,orbit.target).setLength(distance);
     orbit.target.set(cat.position.x,.65,cat.position.z);
+    followDog = false;
     camera.position.copy(orbit.target).add(offset);
+    following = true;
+    orbit.update();
+    refresh();
+  };
+  dogFocus.onclick = () => {
+    if (!dog.present) return;
+    const distance = 4.6 + Math.max(0, dog.size - .8) * 4;
+    const offset = new THREE.Vector3().subVectors(camera.position,orbit.target).setLength(distance);
+    orbit.target.set(dog.group.position.x,.65,dog.group.position.z);
+    camera.position.copy(orbit.target).add(offset);
+    followDog = true;
     following = true;
     orbit.update();
     refresh();
