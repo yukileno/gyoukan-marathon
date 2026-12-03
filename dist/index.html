@@ -118,6 +118,12 @@ body{padding-bottom:52px}.teacher-open{position:fixed;bottom:max(12px,env(safe-a
 <p class="teacher-help">0〜12周。1周につき残高が10コイン増減します。</p>
 <button id="teacherSave">修正を保存する</button>
 </form>
+<form id="teacherDistanceEdit" class="teacher-form" hidden>
+<label>運動した日（距離）<input id="teacherDistanceDay" type="date" required></label>
+<label>修正後の距離<select id="teacherDistance" required><option value="0">0m</option><option value="100">100m</option><option value="200">200m</option><option value="300">300m</option><option value="400">400m</option><option value="500">500m</option><option value="600">600m</option><option value="700">700m</option><option value="800">800m</option><option value="900">900m</option><option value="1000">1000m</option><option value="1100">1100m</option><option value="1200">1200m</option><option value="1300">1300m</option><option value="1400">1400m</option><option value="1500">1500m</option></select></label>
+<p class="teacher-help">入れ忘れた日も追加できます。100mにつき残高が10コイン増減します。0mにすると記録を消します。</p>
+<button id="teacherDistanceSave">距離を保存する</button>
+</form>
 <div id="teacherPreview" class="teacher-preview" hidden>
 <button type="button" id="previewStart">無制限コインで試す</button>
 <p id="previewHelp" class="teacher-help">試用中の買い物や育成は、終了時に元に戻ります。</p>
@@ -590,6 +596,7 @@ el('teacherOpen').onclick = () => {
   el('teacherGate').reset();
   el('teacherGate').hidden = false;
   el('teacherEdit').hidden = true;
+  el('teacherDistanceEdit').hidden = true;
   el('teacherPreview').hidden = true;
   el('teacherDay').replaceChildren();
   teacherStatus.textContent = '';
@@ -623,9 +630,11 @@ el('teacherGate').onsubmit = async event => {
   el('teacherGate').reset();
   el('teacherGate').hidden = true;
   el('teacherEdit').hidden = false;
+  el('teacherDistanceEdit').hidden = false;
   el('teacherPreview').hidden = false;
   teacherStatus.textContent = '';
   loadTeacherDays();
+  loadTeacherDistance();
   el('teacherDay').focus();
 };
 el('teacherDay').onchange = () => {
@@ -663,6 +672,64 @@ el('teacherEdit').onsubmit = async event => {
     teacherStatus.textContent = '記録を保存できませんでした。';
   } finally {
     el('teacherSave').disabled = false;
+    render();
+  }
+};
+
+// 自主練の距離の修正（入れ忘れた日の追加もできる）
+function loadTeacherDistance() {
+  refreshDistances();
+  const input = el('teacherDistanceDay');
+  input.max = yesterday();
+  if (!input.value || input.value > input.max) input.value = distanceDates().at(-1) || yesterday();
+  el('teacherDistance').value = String(distances[input.value] || 0);
+}
+el('teacherDistanceDay').onchange = () => {
+  refreshDistances();
+  el('teacherDistance').value = String(distances[el('teacherDistanceDay').value] || 0);
+  teacherStatus.textContent = '';
+};
+el('teacherDistanceEdit').onsubmit = async event => {
+  event.preventDefault();
+  const day = el('teacherDistanceDay').value;
+  const meters = Number(el('teacherDistance').value);
+  if (!teacherUnlocked || el('teacherDistanceSave').disabled) return;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > yesterday()) {
+    teacherStatus.textContent = '昨日までの日付をえらんでください。';
+    return;
+  }
+  if (!Number.isInteger(meters) || meters < 0 || meters > distanceMax || meters % 100) return;
+  el('teacherDistanceSave').disabled = true;
+  const save = () => {
+    if (!teacherDialog.open || !teacherUnlocked) return;
+    refreshDistances();
+    if (!distancesReadable) {
+      teacherStatus.textContent = '距離の記録を読み込めませんでした。';
+      return;
+    }
+    const previous = distances[day] || 0;
+    if (meters === previous) {
+      teacherStatus.textContent = '距離に変更はありません。';
+      return;
+    }
+    const updated = {...distances};
+    if (meters) updated[day] = meters;
+    else delete updated[day];
+    localStorage.setItem(distanceKey, JSON.stringify(updated));
+    distances = updated;
+    hidePreview();
+    if (day === yesterday()) el('distanceReward').textContent = '';
+    const delta = distanceCoins(meters) - distanceCoins(previous);
+    teacherStatus.textContent = dateText(day) + 'の距離を' + (meters ? meters + 'mに修正' : '消去') + 'しました（' +
+      (delta > 0 ? '＋' + delta : '−' + Math.abs(delta)) + 'コイン）。';
+    if (balance() < 0) teacherStatus.textContent += '使った分は、今後獲得するコインで差し引かれます。';
+  };
+  try {
+    await (navigator.locks ? navigator.locks.request(distanceKey, save) : save());
+  } catch {
+    teacherStatus.textContent = '記録を保存できませんでした。';
+  } finally {
+    el('teacherDistanceSave').disabled = false;
     render();
   }
 };
